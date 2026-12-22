@@ -23,8 +23,8 @@ export async function redaktion(start) {
       const alle = a.eintraege.filter((e) => e.richtig.wort1 && e.richtig.wort2 && e.richtig.seiten), los = h("p", { class: "gewinner", role: "status" });
       const ok = (r, t) => h("td", { class: r ? "richtig" : "" }, t || "–", r ? " ✓" : "");
       return h("section", {}, h("h2", { class: "box-head" }, a.kurz), h("p", {}, `${zahl(a.eintraege.length, "Einsendung", "Einsendungen")}, ${alle.length} mit allem richtig. Einsendeschluss ${zeit(a.bis)}.`),
-        a.eintraege.length > 0 && h("div", { class: "tabelle" }, h("table", {}, h("thead", {}, h("tr", {}, ["Wer", "Lösungswort 1", "Lösungswort 2", "A · B · C", "Antwort"].map((t) => h("th", {}, t)))),
-          h("tbody", {}, a.eintraege.map((e) => h("tr", {}, h("td", {}, von(e)), ok(e.richtig.wort1, e.answers.wort1), ok(e.richtig.wort2, e.answers.wort2), ok(e.richtig.seiten, ["A", "B", "C"].map((k) => e.answers.seiten[k] || "–").join(" · ")), h("td", { class: "inhalt" }, e.answers.frage || "–")))))),
+        a.eintraege.length > 0 && h("div", { class: "tabelle" }, h("table", {}, h("thead", {}, h("tr", {}, ["Wer", "Lösungswort 1", "Lösungswort 2", "A · B · C"].map((t) => h("th", {}, t)))),
+          h("tbody", {}, a.eintraege.map((e) => h("tr", {}, h("td", {}, von(e)), ok(e.richtig.wort1, e.answers.wort1), ok(e.richtig.wort2, e.answers.wort2), ok(e.richtig.seiten, ["A", "B", "C"].map((k) => e.answers.seiten[k] || "–").join(" · "))))))),
         alle.length > 0 && h("p", {}, h("button", { class: "btn", type: "button", onclick: () => { los.replaceChildren("Gezogen: ", von(alle[crypto.getRandomValues(new Uint32Array(1))[0] % alle.length])); } }, "Aus allen Richtigen ziehen")), los);
     }),
     kommentare: () => leer(d.kommentare.map((k) => h("article", { class: "eintrag" + (k.hidden ? " weg" : "") }, h("p", { class: "kicker" }, h("a", { href: `#/artikel/${k.ausgabe}/${k.artikel}/kommentare` }, `${k.titel} · ${zeit(k.created_at)}`), von(k)),

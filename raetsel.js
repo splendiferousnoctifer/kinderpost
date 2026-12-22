@@ -1,12 +1,12 @@
-// Gewinnspiel: crossword, picture riddle, syllable riddle, open question and the entry form.
+// Gewinnspiel: crossword, picture riddle, syllable riddle and the entry form.
 // The page never gets the solutions; it only collects answers. Progress stays on the device until it is sent.
 import { api, bild, fehlerfeld, gastDialog, h, mach, S, store, zeit } from "./basis.js";
 
 export function gewinnspiel(b, a, x) {
   const key = `gewinnspiel.${x.id}`, g = x.gewinnspiel, sent = g?.meine?.answers;
-  const st = { kreuz: {}, silben: {}, seiten: {}, frage: "", ...store.json(key, {}) };
+  const st = { kreuz: {}, silben: {}, seiten: {}, ...store.json(key, {}) };
   // Opened on another device: start with what was sent in.
-  if (sent) { if (!Object.values(st.seiten).some(Boolean)) st.seiten = { ...sent.seiten }; st.frage ||= sent.frage; }
+  if (sent && !Object.values(st.seiten).some(Boolean)) st.seiten = { ...sent.seiten };
   const listeners = [];
   const save = () => { store.set(key, JSON.stringify(st)); listeners.forEach((f) => f()); };
 
@@ -24,8 +24,6 @@ export function gewinnspiel(b, a, x) {
     h("section", {}, h("h3", {}, "Das Bilderrätsel"), h("p", { class: "deck" }, "Drei Ausschnitte, aus den Fotos von jedem von uns einer. Auf welcher Seite steht das ganze Bild?"), bilder,
       x.druckseiten && h("p", {}, h("a", { class: "btn hell", href: `#/seiten/${x.id}` }, "In den Druckseiten blättern"))),
     h("section", {}, h("h3", {}, "Das Silbenrätsel"), h("p", { class: "deck" }, "Bildet aus den Silben elf Wörter, sie kommen alle in dieser Ausgabe vor. Die Anfangsbuchstaben ergeben von oben nach unten das zweite Lösungswort."), silben.el),
-    h("section", {}, h("h3", {}, b.frage), h("p", { class: "deck" }, b.frageText),
-      h("textarea", { rows: 4, maxlength: 3000, "aria-label": b.frage, value: st.frage, oninput: (e) => { st.frage = e.target.value; save(); } })),
     abgabe());
 
   function abgabe() {
@@ -36,14 +34,14 @@ export function gewinnspiel(b, a, x) {
       const btn = h("button", { class: "btn", type: "button", onclick: async () => {
         if (!(await gastDialog())) return;
         await mach(btn, err, async () => {
-          meine = await api("gewinnspiel", { ausgabe: x.id, wort1: wort1(), wort2: wort2(), seiten: st.seiten, frage: st.frage });
+          meine = await api("gewinnspiel", { ausgabe: x.id, wort1: wort1(), wort2: wort2(), seiten: st.seiten });
           g.meine = meine; zeichne();
         });
       } }, meine ? "Änderungen abschicken" : "Teilnehmen");
       box.replaceChildren(h("p", { class: "kicker" }, "Drei Rätsel, eine Einsendung"),
         h("h3", {}, meine ? "Ihr seid dabei!" : "Ab damit an die Redaktion"),
         h("dl", {}, zeile("Lösungswort 1", wort1()), zeile("Lösungswort 2", wort2()),
-          zeile("Seiten", ["A", "B", "C"].filter((l) => st.seiten[l]).map((l) => `${l}: ${st.seiten[l]}`).join(", ")), zeile("Antwort", st.frage && (st.frage.length > 60 ? st.frage.slice(0, 60) + " …" : st.frage))),
+          zeile("Seiten", ["A", "B", "C"].filter((l) => st.seiten[l]).map((l) => `${l}: ${st.seiten[l]}`).join(", "))),
         meine && h("p", {}, `Zuletzt abgeschickt am ${zeit(meine.updated_at)}${S.ich ? " als " + S.ich.name : ""}.`),
         err, g?.offen ? h("div", { class: "knoepfe" }, btn) : h("p", {}, h("b", {}, "Der Einsendeschluss ist vorbei.")),
         h("p", { class: "klein" }, `Einsendeschluss ${b.schluss}, bis dahin könnt ihr alles ändern. Auflösung und wer gewonnen hat: in der Jänner-Ausgabe.`));

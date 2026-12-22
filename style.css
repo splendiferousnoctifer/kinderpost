@@ -365,3 +365,6 @@ input.eigene, .eigene input { width: 130px !important; padding: 7px 10px !import
   .hinweise { order: 2; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Question to the readers */
+.leserfrage { display: grid; gap: 14px; justify-items: start; max-width: 720px; }

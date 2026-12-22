@@ -46,6 +46,23 @@ const BLOECKE = {
   rubriken: (b) => h("section", { class: "block" }, h("h3", { class: "box-head" }, b.titel),
     h("dl", { class: "rubriken" }, b.eintraege.map(([t, d]) => h("div", {}, h("dt", {}, t), h("dd", {}, d))))),
 
+  /** Question to the readers (the headline): the answer arrives in the Redaktion as a Leserbrief with the question as its title. */
+  frage(b, a, x) {
+    const key = `frage.${x.id}`, err = fehlerfeld(), btn = h("button", { class: "btn" }, "An die Redaktion schicken");
+    const text = h("textarea", { rows: 5, maxlength: 3000, required: true, "aria-label": "Eure Antwort", value: store.json(key, ""), oninput: () => store.set(key, JSON.stringify(text.value)) });
+    return h("form", { class: "leserfrage", onsubmit: async (e) => {
+      e.preventDefault();
+      if (!(await gastDialog())) return;
+      await mach(btn, err, async () => {
+        const f = new FormData();
+        f.set("kind", "leserbrief"); f.set("title", a.titel.slice(0, 120)); f.set("text", text.value);
+        await api("einsendung", f);
+        text.value = ""; store.set(key, JSON.stringify(""));
+        melde("Danke, eure Antwort ist in der Redaktion angekommen!");
+      });
+    } }, text, err, btn);
+  },
+
   statistik,
   gewinnspiel,
 };
