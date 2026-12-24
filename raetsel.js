@@ -51,10 +51,11 @@ export function gewinnspiel(b, a, x) {
   }
 }
 
-function kreuzwort(k, st, save) {
+/** The crossword grid with its clues; also used by the daily games. `unten`: shown below the grid instead of the solution word. */
+export function kreuzwort(k, st, save, ...unten) {
   const id = (r, c) => r + "," + c, cells = new Map(), woerter = [...k.woerter].sort((a, b) => a.dir - b.dir || a.n - b.n);
   const zellenVon = (w) => Array.from({ length: w.len }, (_, i) => id(w.r + w.dir * i, w.c + (1 - w.dir) * i));
-  let wort = woerter[0], pos = zellenVon(wort)[0];
+  let wort = woerter[0], pos = zellenVon(wort)[0], falsch = new Set();
 
   // One hidden field takes all typing, so phones keep their keyboard open while the cursor moves.
   const feld = h("input", { class: "tippfeld", "aria-label": "Buchstaben eingeben", autocomplete: "off", autocapitalize: "characters", autocorrect: "off", spellcheck: "false", value: " " });
@@ -81,7 +82,7 @@ function kreuzwort(k, st, save) {
     const aktiv = new Set(zellenVon(wort));
     for (const [key, c] of cells) {
       c.el.querySelector("span").textContent = st.kreuz[key] ?? "";
-      c.el.classList.toggle("im-wort", aktiv.has(key)); c.el.classList.toggle("hier", key === pos);
+      c.el.classList.toggle("im-wort", aktiv.has(key)); c.el.classList.toggle("hier", key === pos); c.el.classList.toggle("falsch", falsch.has(key));
       c.el.setAttribute("aria-label", `Zeile ${c.r + 1}, Spalte ${c.c + 1}${st.kreuz[key] ? ": " + st.kreuz[key] : ", leer"}`);
     }
     hinweise.forEach((li, i) => { li.classList.toggle("aktiv", woerter[i] === wort); li.classList.toggle("voll", zellenVon(woerter[i]).every((c) => st.kreuz[c])); });
@@ -96,6 +97,7 @@ function kreuzwort(k, st, save) {
 
   feld.addEventListener("input", () => {
     const v = feld.value;
+    falsch.clear();
     feld.value = " "; // a space stays in the field, so deleting on a phone is noticed too
     if (v === "") { if (st.kreuz[pos]) delete st.kreuz[pos]; else { schritt(-1); delete st.kreuz[pos]; } }
     // Umlauts take two cells, as in every German crossword.
@@ -116,10 +118,11 @@ function kreuzwort(k, st, save) {
   zeige(false);
   const liste = (dir) => [h("h4", { class: "box-head" }, dir ? "Senkrecht" : "Waagrecht"), h("ol", {}, hinweise.filter((_, i) => woerter[i].dir === dir))];
   return {
+    stelle: () => pos, neu: () => { falsch.delete(pos); zeige(false); }, markiere: (keys) => { falsch = new Set(keys); zeige(false); },
     // Only a complete word counts as an answer.
     wort: () => { const l = schluessel().map(([key]) => st.kreuz[key] ?? ""); return l.every(Boolean) ? l.join("") : ""; },
     el: h("div", { class: "kreuzwort" },
-      h("div", { class: "brett" }, frage, gitter, h("p", { class: "label" }, "Lösungswort 1"), loesung, h("p", { class: "klein" }, "Ä = AE, Ö = OE, Ü = UE, ß = SS. Zweimal auf ein Feld tippen wechselt die Richtung.")),
+      h("div", { class: "brett" }, frage, gitter, unten.length ? unten : [h("p", { class: "label" }, "Lösungswort 1"), loesung], h("p", { class: "klein" }, "Ä = AE, Ö = OE, Ü = UE, ß = SS. Zweimal auf ein Feld tippen wechselt die Richtung.")),
       h("div", { class: "hinweise" }, liste(0), liste(1))),
   };
 }

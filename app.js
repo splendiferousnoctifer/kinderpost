@@ -38,6 +38,7 @@ function kopf(route) {
     link("#/", "Titelseite", route[0] === ""),
     aktuell && link(`#/ausgabe/${aktuell.id}`, "Ganze Ausgabe", route[0] === "ausgabe"),
     ...rubriken().map((r) => link("#/rubrik/" + r, RUBRIKEN[r], route[0] === "rubrik" && route[1] === r)),
+    link("#/spiele", "Spiele", route[0] === "spiele"),
     S.ausgaben.length > 1 && link("#/archiv", "Alle Ausgaben", route[0] === "archiv"),
     link("#/mitmachen", "Mitmachen", route[0] === "mitmachen"),
     S.ich?.redaktion && link("#/redaktion", "Redaktion", route[0] === "redaktion", S.neu ? h("b", { class: "zahl" }, String(S.neu)) : null),
@@ -173,12 +174,12 @@ async function zeige() {
     const el = a === "ausgabe" && c ? $("teil-" + c) : a === "seiten" && c ? $("seite-" + c) : d === "kommentare" ? $("kommentare") : null;
     el ? el.scrollIntoView() : scrollTo(0, 0);
   };
-  if (basis === letzte && a !== "rubrik" && a !== "redaktion" && a !== "mitmachen") return sprung(); // same page, other spot
+  if (basis === letzte && a !== "rubrik" && a !== "redaktion" && a !== "mitmachen" && a !== "spiele") return sprung(); // same page, other spot
   letzte = basis;
   try {
     main.classList.add("laedt");
     const inhalt = a === "ausgabe" ? await ganzeAusgabe(b) : a === "artikel" ? await einArtikel(b, c) : a === "rubrik" ? rubrik(b, c) : a === "seiten" ? await druckseiten(b)
-      : a === "archiv" ? archiv() : a === "mitmachen" ? await mitmachen(b) : a === "redaktion" && S.ich?.redaktion ? await (await import("./redaktion.js")).redaktion(b) : titelseite();
+      : a === "archiv" ? archiv() : a === "mitmachen" ? await mitmachen(b) : a === "spiele" ? (await import("./spiele.js")).spiele(b) : a === "redaktion" && S.ich?.redaktion ? await (await import("./redaktion.js")).redaktion(b) : titelseite();
     if (basis !== letzte) return; // someone has already moved on
     main.replaceChildren(...inhalt.flat(3).filter(Boolean));
     main.className = "v-" + (a || "titel");

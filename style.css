@@ -333,6 +333,40 @@ input.eigene, .eigene input { width: 130px !important; padding: 7px 10px !import
 .gewinner { font: 700 24px/1.3 var(--head); } .gewinner .von { font: inherit; display: inline-flex; margin-left: 8px; }
 
 /* ---------- smaller screens */
+/* ---------- Spiele: a new word, crossword and Sudoku every day */
+.spiel { margin: 26px 0 60px; }
+.spiel .deck { margin-bottom: 18px; } .spiel .klein { margin-top: 14px; }
+.spiel .knoepfe { margin-top: 14px; }
+.ergebnis { font: 700 17px/1.4 var(--sans); min-height: 48px; padding: 12px 0; }
+.falsch { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--rot); }
+.wortspiel, .sudokuspiel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--gap); align-items: start; }
+.wortraster { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 340px; margin: 0 auto; }
+.feld { aspect-ratio: 1; display: grid; place-items: center; border: 1.5px solid var(--hair); background: #fff; font: 700 30px/1 var(--sans); }
+.feld.neu { border-color: var(--ink); }
+.feld.da, .tasten .da { background: var(--ink); border-color: var(--ink); color: #fff; }
+/* Halftone, like the bars in "Unser Jahr in Zahlen"; the letter keeps a plain background. */
+.feld.woanders, .tasten .woanders { border-color: var(--ink); background: radial-gradient(circle, #fff 56%, transparent 58%), radial-gradient(circle, var(--ink) 1.3px, transparent 1.6px) 0 0 / 5px 5px, #fff; }
+.feld.nicht, .tasten .nicht { background: var(--tint); border-color: var(--hair); color: #77736a; }
+.wortspiel .ergebnis { text-align: center; }
+.legende > div { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: center; margin-bottom: 10px; line-height: 1.35; }
+.legende .feld { font-size: 21px; }
+.tasten { display: grid; gap: 6px; max-width: 560px; margin: 0 auto; }
+.tasten > div { display: flex; gap: 5px; justify-content: center; }
+.tasten button { flex: 1 1 0; min-width: 0; max-width: 48px; height: 52px; padding: 0; border: 1.5px solid var(--ink); background: #fff; font: 700 18px/1 var(--sans); touch-action: manipulation; }
+.tasten .breit { flex: 1.7 1 0; max-width: 82px; }
+.sudokuspiel { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.sudoku { display: grid; grid-template-columns: repeat(9, 1fr); border: 3px solid var(--ink); border-width: 0 3px 3px 0; max-width: 560px; container-type: inline-size; }
+.sudoku button { aspect-ratio: 1; min-width: 0; padding: 0; border: 0 solid var(--ink); border-top: 1px solid var(--gray); border-left: 1px solid var(--gray); background: #fff; font: 400 clamp(20px, 6cqw, 32px)/1 var(--sans); display: grid; place-items: center; touch-action: manipulation; }
+.sudoku .oben { border-top: 3px solid var(--ink); } .sudoku .links { border-left: 3px solid var(--ink); }
+.sudoku .fest { font-weight: 800; }
+.sudoku .reihe { background: var(--tint); } .sudoku .gleich { background: #d5cfc0; }
+.sudoku .hier { background: #fff; outline: 3px solid var(--ink); outline-offset: -3px; z-index: 1; }
+.sudoku .falsch { text-decoration-line: line-through; }
+.sudoku small { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; height: 100%; padding: 3px; } .sudoku i { font: 600 clamp(9px, 2.5cqw, 13px)/1 var(--sans); display: grid; place-items: center; }
+.ziffern { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; }
+.ziffern button { height: 54px; padding: 0; border: 1.5px solid var(--ink); background: #fff; font: 700 23px/1 var(--sans); touch-action: manipulation; }
+.ziffern .voll { background: var(--tint); border-color: var(--hair); color: #77736a; }
+
 @media (max-width: 1000px) {
   .rubrikleiste { display: none; } .menueknopf { display: inline-flex; } .kopf { border-bottom: 1px solid var(--ink); }
   html { scroll-padding-top: 74px; }
@@ -344,7 +378,7 @@ input.eigene, .eigene input { width: 130px !important; padding: 7px 10px !import
 @media (max-width: 760px) {
   :root { --gap: 20px; }
   main { padding: 0 18px 56px; } .leiste { padding: 8px 18px; } .marke { font-size: 31px; } .ich { font-size: 14px; white-space: nowrap; } .fuss { padding-inline: 18px; }
-  .front, .anreisser, .unten, .drei, .profil, .song, .rezept, .kreuzwort, .ausschnitte, .mitmachen { grid-template-columns: minmax(0, 1fr); }
+  .front, .anreisser, .unten, .drei, .profil, .song, .rezept, .kreuzwort, .ausschnitte, .mitmachen, .wortspiel, .sudokuspiel { grid-template-columns: minmax(0, 1fr); }
   .titelkopf .reihe { grid-template-columns: 1fr; } .ohr { display: none; } .nameplate { font-size: min(19.5vw, 92px); }
   .datumszeile { justify-content: center; } .datumszeile span:last-child { display: none; }
   .aufmacher { padding: 0; } .front aside { border: 0; padding: 0; margin-top: 30px; }
@@ -363,6 +397,12 @@ input.eigene, .eigene input { width: 130px !important; padding: 7px 10px !import
   .silben li { grid-template-columns: 1fr; } .silben .zeile { grid-template-columns: 36px 1fr; } .silben .wort { grid-column: 2; } .silben .link { justify-self: start; padding: 4px 0 10px 54px; }
   .druckseiten { grid-template-columns: 1fr; margin-inline: -18px; padding: 16px; } .druckseiten figure:first-child { grid-column: auto; }
   .hinweise { order: 2; }
+  .wortspiel > :first-child { order: 2; } .wortraster { max-width: 270px; } .tasten > div { gap: 4px; } .tasten button { height: 50px; font-size: 17px; }
+  /* Grid and keys together on one phone screen. */
+  .v-spiele .flagge { flex-direction: row; align-items: flex-end; justify-content: space-between; padding: 14px 0 8px; margin-bottom: 12px; } .v-spiele .flagge .kicker { display: none; } .v-spiele .flagge h1 { font-size: 32px; }
+  .v-spiele .filter { flex-wrap: nowrap; gap: 5px; margin-bottom: 14px; } .v-spiele .filter a { flex: 1 1 auto; padding: 9px 4px; font-size: 13px; text-align: center; white-space: nowrap; }
+  .spiel { margin-top: 14px; } .spiel .deck { margin-bottom: 12px; font-size: 17px; } .wortraster { max-width: 250px; gap: 5px; } .wortspiel .ergebnis { min-height: 24px; padding: 8px 0; font-size: 15.5px; }
+  .sudokuspiel { gap: 12px; } .sudokuspiel .knoepfe { gap: 6px; margin-top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
