@@ -5,7 +5,7 @@
   --head: "Libre Caslon Text", Georgia, serif;
   --body: "Source Serif 4", Georgia, serif;
   --sans: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
-  --fraktur: "UnifrakturMaguntia", "Old English Text MT", serif; /* nameplate only */
+  --fraktur: "UnifrakturMaguntia", "Old English Text MT", serif; /* the name Kinderpost only: nameplate and header bar */
   --gap: 28px;
   color-scheme: light;
 }
@@ -61,7 +61,7 @@ textarea { resize: vertical; display: block; }
 .kopf { position: sticky; top: 0; z-index: 10; background: #fff; }
 #kopf { display: contents; }
 .leiste { min-height: 57px; max-width: 1180px; margin: 0 auto; padding: 11px 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
-.marke { grid-column: 2; font: 700 25px/1.1 var(--head); }
+.marke { grid-column: 2; font: 400 35px/1 var(--fraktur); white-space: nowrap; }
 .ich, .menueknopf { background: none; border: 0; padding: 9px 0; font: 700 15px/1.2 var(--sans); display: inline-flex; align-items: center; gap: 7px; }
 .ich { grid-column: 3; justify-self: end; max-width: 100%; }
 .ich:disabled { color: inherit; cursor: default; }
@@ -343,7 +343,7 @@ input.eigene, .eigene input { width: 130px !important; padding: 7px 10px !import
 }
 @media (max-width: 760px) {
   :root { --gap: 20px; }
-  main { padding: 0 18px 56px; } .leiste { padding: 8px 18px; } .marke { font-size: 22px; } .ich { font-size: 14px; white-space: nowrap; } .fuss { padding-inline: 18px; }
+  main { padding: 0 18px 56px; } .leiste { padding: 8px 18px; } .marke { font-size: 31px; } .ich { font-size: 14px; white-space: nowrap; } .fuss { padding-inline: 18px; }
   .front, .anreisser, .unten, .drei, .profil, .song, .rezept, .kreuzwort, .ausschnitte, .mitmachen { grid-template-columns: minmax(0, 1fr); }
   .titelkopf .reihe { grid-template-columns: 1fr; } .ohr { display: none; } .nameplate { font-size: min(19.5vw, 92px); }
   .datumszeile { justify-content: center; } .datumszeile span:last-child { display: none; }
