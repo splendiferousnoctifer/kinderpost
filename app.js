@@ -1,5 +1,5 @@
 // Kinderpost online: entrance, front page, whole issue, categories, printed pages, archive.
-import { api, bild, BRUEDER, fehlerfeld, gastDialog, h, mach, S, store, sym, tag, wer, zeit } from "./basis.js";
+import { api, bild, BRUEDER, fehlerfeld, gastDialog, h, kontoDialog, leseransicht, mach, S, store, sym, tag, wechsleAnsicht, wer, zeit } from "./basis.js";
 import { artikel, kommentare } from "./artikel.js";
 import { mitmachen } from "./mitmachen.js";
 
@@ -18,12 +18,13 @@ function ausLink() {
   const q = new URLSearchParams(location.hash.slice(1));
   if (q.get("c")) store.set("code", q.get("c"));
   if (q.get("g")) store.set("gast", q.get("g"));
-  if (q.get("t")) store.set("bruder", q.get("t"));
+  if (q.get("t")) { store.set("bruder", q.get("t")); store.set("ansicht", null); }
   history.replaceState(null, "", location.pathname + location.search + "#/");
 }
 
 async function laden() {
   Object.assign(S, await api("start"));
+  if (S.code) store.set("code", S.code); // brothers get the family code, so the reader view works on their device too
 }
 async function ausgabe(id) {
   if (!S.voll.has(id)) S.voll.set(id, await api("ausgabe?id=" + encodeURIComponent(id)));
@@ -49,11 +50,13 @@ function kopf(route) {
     h("div", { class: "leiste" },
       h("button", { class: "menueknopf", type: "button", onclick: () => menue.showModal() }, "Menü"),
       route[0] !== "" && h("a", { class: "marke", href: "#/" }, "Kinderpost"),
-      S.ich ? h("button", { class: "ich", type: "button", disabled: S.ich.bruder, onclick: () => gastDialog(true) }, sym(S.ich.symbol), h("span", {}, S.ich.name))
+      S.ich ? h("button", { class: "ich", type: "button", onclick: () => S.ich.bruder ? kontoDialog() : gastDialog(true) }, sym(S.ich.symbol), h("span", {}, S.ich.name))
         : h("button", { class: "ich", type: "button", onclick: () => gastDialog() }, "Profil")),
-    h("nav", { class: "rubrikleiste", "aria-label": "Rubriken" }, links)), menue);
+    h("nav", { class: "rubrikleiste", "aria-label": "Rubriken" }, links)), menue,
+    ...(leseransicht() ? [h("div", { class: "ansicht" }, h("span", {}, "Leseransicht"), h("button", { type: "button", onclick: wechsleAnsicht }, "Zurück"))] : []));
   $("fuss").replaceChildren(h("footer", { class: "fuss" }, h("p", {}, "Kinderpost, die Familienzeitung von Samuel, Simon und Severin. Nur für die Familie, bitte den Code nicht weitergeben."),
-    h("p", {}, "Gespeichert werden nur euer Name, eure Kommentare, Einsendungen und Rätsellösungen. Auf Wunsch löscht die Redaktion alles.")));
+    h("p", {}, "Gespeichert werden nur euer Name, eure Kommentare, Einsendungen und Rätsellösungen. Auf Wunsch löscht die Redaktion alles."),
+    !store.get("bruder") && h("p", {}, h("a", { href: "#/redaktion" }, "Redaktion anmelden"))));
 }
 
 function eintritt(fehler = "") {
@@ -68,6 +71,22 @@ function eintritt(fehler = "") {
       try { await laden(); } catch (x) { store.set("code", null); throw x; }
       location.hash = "#/"; zeige();
     }); } }, h("label", { for: "code" }, "Familiencode"), feld, err, btn)));
+}
+
+/** Log-in for the brothers; the browser can save the key like a password. */
+function anmelden() {
+  const err = fehlerfeld(), btn = h("button", { class: "btn" }, "Anmelden");
+  const feld = h("input", { id: "schluessel", type: "password", name: "password", autocomplete: "current-password", required: true });
+  return [h("div", { class: "eintritt" }, h("h1", {}, "Redaktion"), h("p", { class: "deck" }, "Nur für Samuel, Simon und Severin: persönlichen Link oder Schlüssel einfügen."),
+    h("form", { onsubmit: (e) => { e.preventDefault(); mach(btn, err, async () => {
+      const key = feld.value.match(/[0-9a-f]{36}/)?.[0], falsch = new Error("Dieser Schlüssel stimmt nicht.");
+      if (!key) throw falsch;
+      store.set("bruder", key); store.set("ansicht", null);
+      const r = await api("start").catch((x) => { store.set("bruder", null); throw x.status === 401 ? falsch : x; });
+      if (!r.ich?.bruder) { store.set("bruder", null); throw falsch; }
+      location.reload();
+    }); } }, h("input", { type: "text", name: "username", autocomplete: "username", value: "Redaktion", hidden: true }), h("label", { for: "schluessel" }, "Link oder Schlüssel"), feld, err, btn),
+    h("p", {}, h("a", { href: "#/" }, "Zur Zeitung")))];
 }
 
 // ---------- views
@@ -179,7 +198,7 @@ async function zeige() {
   try {
     main.classList.add("laedt");
     const inhalt = a === "ausgabe" ? await ganzeAusgabe(b) : a === "artikel" ? await einArtikel(b, c) : a === "rubrik" ? rubrik(b, c) : a === "seiten" ? await druckseiten(b)
-      : a === "archiv" ? archiv() : a === "mitmachen" ? await mitmachen(b) : a === "spiele" ? (await import("./spiele.js")).spiele(b) : a === "redaktion" && S.ich?.redaktion ? await (await import("./redaktion.js")).redaktion(b) : titelseite();
+      : a === "archiv" ? archiv() : a === "mitmachen" ? await mitmachen(b) : a === "spiele" ? (await import("./spiele.js")).spiele(b) : a === "redaktion" && S.ich?.redaktion ? await (await import("./redaktion.js")).redaktion(b) : a === "redaktion" && !S.ich?.bruder ? anmelden() : titelseite();
     if (basis !== letzte) return; // someone has already moved on
     main.replaceChildren(...inhalt.flat(3).filter(Boolean));
     main.className = "v-" + (a || "titel");
@@ -196,7 +215,11 @@ async function zeige() {
 
 async function los() {
   ausLink();
-  if (!store.get("code") && !store.get("bruder")) return eintritt();
+  if (!store.get("code") && !store.get("bruder")) {
+    if (location.hash !== "#/redaktion") return eintritt();
+    $("kopf").replaceChildren(); $("fuss").replaceChildren(); main.className = "";
+    return main.replaceChildren(...anmelden());
+  }
   try { await laden(); } catch (e) {
     if (e.status === 401) { store.set("code", null); store.set("bruder", null); }
     return eintritt(e.message);
@@ -204,7 +227,13 @@ async function los() {
   zeige();
 }
 document.querySelector(".skip").addEventListener("click", (e) => { e.preventDefault(); main.focus(); });
-addEventListener("hashchange", () => { if (/^#[cgt]=/.test(location.hash)) { letzte = ""; S.voll.clear(); return los(); } if (S.ausgaben.length || S.ich) zeige(); });
+addEventListener("hashchange", () => { if (/^#[cgt]=/.test(location.hash)) { letzte = ""; S.voll.clear(); return los(); } if (store.get("code") || store.get("bruder")) zeige(); else los(); });
+// Alt/Option + R: brothers switch between their own and the reader view; logged off, it opens the log-in.
+addEventListener("keydown", (e) => {
+  if (e.code !== "KeyR" || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest?.("input:not(.tippfeld), textarea")) return;
+  e.preventDefault();
+  if (store.get("bruder")) wechsleAnsicht(); else location.hash = "#/redaktion";
+});
 addEventListener("kp-ich", () => kopf(location.hash.replace(/^#\/?/, "").split("/")));
 // Photo links are valid for a day: reload when the page was left open longer.
 const geladen = Date.now();
